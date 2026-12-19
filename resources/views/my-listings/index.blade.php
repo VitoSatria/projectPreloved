@@ -47,7 +47,15 @@
                     Rp{{ number_format($listing->price, 0, ',', '.') }}
                 </td>
                 <td>{{ $listing->condition }}</td>
-                <td>{{ $listing->status }}</td>
+                <td>
+                    {{ $listing->status }}
+
+                    @if ($listing->status === 'rejected' && $listing->rejection_reason)
+                    <p style="color: red;">
+                        Reason: {{ $listing->rejection_reason }}
+                    </p>
+                    @endif
+                </td>
                 <td>
                     {{-- Tombol edit --}}
                     @if (in_array($listing->status, ['draft', 'active', 'rejected']))
