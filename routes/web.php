@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ListingController;
 
 // Halaman utama
 Route::get('/', function () {
@@ -39,4 +40,29 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin', function () {
         return view('admin.dashboard');
     })->name('admin.dashboard');
+});
+
+// Route khusus user
+Route::middleware(['auth', 'role:user'])->group(function () {
+
+    Route::get('/my-listings', [ListingController::class, 'index'])
+        ->name('my-listings.index');
+
+    Route::get('/my-listings/create', [ListingController::class, 'create'])
+        ->name('my-listings.create');
+
+    Route::post('/my-listings', [ListingController::class, 'store'])
+        ->name('my-listings.store');
+
+    Route::get('/my-listings/{listing}/edit', [ListingController::class, 'edit'])
+        ->name('my-listings.edit');
+
+    Route::put('/my-listings/{listing}', [ListingController::class, 'update'])
+        ->name('my-listings.update');
+
+    Route::patch('/my-listings/{listing}/submit', [ListingController::class, 'submit'])
+        ->name('my-listings.submit');
+
+    Route::patch('/my-listings/{listing}/archive', [ListingController::class, 'archive'])
+        ->name('my-listings.archive');
 });
