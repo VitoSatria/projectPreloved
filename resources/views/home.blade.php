@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lawasan</title>
+</head>
+
+<body>
+
+    <h1>Welcome to Lawasan</h1>
+
+    {{-- Tampilan untuk pengguna yang sudah login --}}
+    @auth
+
+    <h2>Hello, {{ auth()->user()->name }}</h2>
+
+    <p>Username: {{ auth()->user()->username }}</p>
+    <p>Role: {{ auth()->user()->role }}</p>
+
+    <form action="{{ route('logout') }}" method="POST">
+        @csrf
+
+        <button type="submit">Logout</button>
+    </form>
+
+    {{-- Tampilan untuk guest --}}
+    @else
+
+    <p>You are not logged in.</p>
+
+    <a href="{{ route('login') }}">Login</a>
+    <a href="{{ route('register') }}">Register</a>
+
+    @endauth
+
+</body>
+
+</html>
