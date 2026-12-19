@@ -3,6 +3,8 @@
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ListingController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\VerificationController;
 
 // Halaman utama
 Route::get('/', function () {
@@ -40,6 +42,23 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin', function () {
         return view('admin.dashboard');
     })->name('admin.dashboard');
+
+    Route::get('/admin/verifications', [VerificationController::class, 'index'])
+        ->name('admin.verifications.index');
+
+    Route::get('/admin/verifications/{listing}', [VerificationController::class, 'show'])
+        ->name('admin.verifications.show');
+
+    Route::patch('/admin/verifications/{listing}/approve', [VerificationController::class, 'approve'])
+        ->name('admin.verifications.approve');
+    Route::patch(
+        '/admin/verifications/{listing}/reject',
+        [VerificationController::class, 'reject']
+    )
+        ->name('admin.verifications.reject');
+
+    Route::get('/admin/users', [UserController::class, 'index'])
+        ->name('admin.users.index');
 });
 
 // Route khusus user
