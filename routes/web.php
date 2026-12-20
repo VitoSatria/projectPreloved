@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VerificationController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
 
 // Halaman utama
 Route::get('/', function () {
@@ -107,4 +108,17 @@ Route::middleware(['auth', 'role:user'])->group(function () {
 
     Route::delete('/cart/{cartItem}', [CartController::class, 'destroy'])
         ->name('cart.destroy');
+
+    // Route checkout
+    Route::get('/checkout', [CheckoutController::class, 'index'])
+        ->name('checkout.index');
+
+    Route::post('/checkout', [CheckoutController::class, 'store'])
+        ->name('checkout.store');
+
+    Route::get(
+        '/checkout/success/{order}',
+        [CheckoutController::class, 'success']
+    )
+        ->name('checkout.success');
 });
