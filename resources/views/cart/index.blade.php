@@ -48,6 +48,7 @@
                         value="{{ $cartItem->id }}"
                         data-price="{{ $cartItem->listing->price }}"
                         data-seller="{{ $cartItem->listing->seller_id }}"
+                        form="checkout-form"
                         @disabled($cartItem->listing->status !== 'active')>
                 </td>
                 <td>
@@ -107,11 +108,24 @@
 
     <p id="cart-warning" style="color: red;"></p>
 
+    <form id="checkout-form"
+        action="{{ route('checkout.index') }}"
+        method="GET">
+
+        <input type="hidden" name="source" value="cart">
+
+        <button type="submit" id="checkout-button" disabled>
+            Checkout
+        </button>
+
+    </form>
+
     <script>
         const checkboxes = document.querySelectorAll('.cart-checkbox');
         const subtotalElement = document.getElementById('subtotal');
         const selectedCount = document.getElementById('selected-count');
         const warning = document.getElementById('cart-warning');
+        const checkoutButton = document.getElementById('checkout-button');
 
         // Menghitung jumlah barang dan subtotal
         function updateSubtotal() {
@@ -129,6 +143,9 @@
 
             subtotalElement.textContent =
                 'Rp ' + subtotal.toLocaleString('id-ID');
+
+            // Mengaktifkan tombol jika ada barang yang dipilih
+            checkoutButton.disabled = count === 0;
         }
 
         // Memastikan barang yang dipilih berasal dari seller yang sama

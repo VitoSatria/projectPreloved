@@ -59,6 +59,18 @@
 
     </form>
 
+    {{-- Pembelian langsung --}}
+    <form action="{{ route('checkout.index') }}" method="GET">
+
+        <input type="hidden" name="source" value="buy_now">
+
+        <input type="hidden" name="listing_id"
+            value="{{ $listing->id }}">
+
+        <button type="submit">Buy Now</button>
+
+    </form>
+
     @else
 
     <p>This is your own listing.</p>
