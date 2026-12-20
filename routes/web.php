@@ -6,6 +6,7 @@ use App\Http\Controllers\ListingController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VerificationController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\CartController;
 
 // Halaman utama
 Route::get('/', function () {
@@ -96,4 +97,14 @@ Route::middleware(['auth', 'role:user'])->group(function () {
 
     Route::patch('/my-listings/{listing}/archive', [ListingController::class, 'archive'])
         ->name('my-listings.archive');
+
+    // Route shopping cart
+    Route::get('/cart', [CartController::class, 'index'])
+        ->name('cart.index');
+
+    Route::post('/cart/{listing}', [CartController::class, 'store'])
+        ->name('cart.store');
+
+    Route::delete('/cart/{cartItem}', [CartController::class, 'destroy'])
+        ->name('cart.destroy');
 });

@@ -41,6 +41,39 @@
     <p>Name: {{ $listing->seller->name }}</p>
     <p>Username: {{ $listing->seller->username }}</p>
 
+    <hr>
+
+    {{-- Tombol pembelian --}}
+    @auth
+
+    @if (auth()->user()->role === 'user')
+
+    @if (auth()->id() != $listing->seller_id)
+
+    <form action="{{ route('cart.store', $listing) }}"
+        method="POST">
+
+        @csrf
+
+        <button type="submit">Add to Cart</button>
+
+    </form>
+
+    @else
+
+    <p>This is your own listing.</p>
+
+    @endif
+
+    @endif
+
+    @else
+
+    <p>Please login to add this product to your cart.</p>
+
+    <a href="{{ route('login') }}">Login</a>
+
+    @endauth
 </body>
 
 </html>
