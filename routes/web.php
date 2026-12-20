@@ -5,11 +5,23 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VerificationController;
+use App\Http\Controllers\CatalogController;
 
 // Halaman utama
 Route::get('/', function () {
     return view('home');
 })->name('home');
+
+// Route katalog publik
+Route::get('/catalog', [CatalogController::class, 'index'])
+    ->name('catalog.index');
+
+// Route katalog publik
+Route::get('/catalog', [CatalogController::class, 'index'])
+    ->name('catalog.index');
+
+Route::get('/catalog/{listing}', [CatalogController::class, 'show'])
+    ->name('catalog.show');
 
 // Route untuk pengguna yang belum login
 Route::middleware('guest')->group(function () {
