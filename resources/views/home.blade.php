@@ -24,9 +24,21 @@
 
     <p>Username: {{ auth()->user()->username }}</p>
     <p>Role: {{ auth()->user()->role }}</p>
+
     @if (auth()->user()->role === 'user')
-    <a href="{{ route('my-listings.index') }}">My Listings</a>
+    <p>
+        <a href="{{ route('my-listings.index') }}">
+            My Listings
+        </a>
+    </p>
+
+    <p>
+        <a href="{{ route('cart.index') }}">
+            Shopping Cart
+        </a>
+    </p>
     @endif
+
     <form action="{{ route('logout') }}" method="POST">
         @csrf
 

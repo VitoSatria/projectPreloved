@@ -11,6 +11,11 @@
     <h1>Lawasan Marketplace</h1>
 
     <a href="{{ route('home') }}">Back to Home</a>
+    @auth
+    @if (auth()->user()->role === 'user')
+    <a href="{{ route('cart.index') }}">Shopping Cart</a>
+    @endif
+    @endauth
     <hr>
 
     <form action="{{ route('catalog.index') }}" method="GET">
