@@ -11,6 +11,12 @@
 
     <h1>Welcome to Lawasan</h1>
 
+    <p>
+        <a href="{{ route('catalog.index') }}">
+            Browse Catalog
+        </a>
+    </p>
+
     {{-- Tampilan untuk pengguna yang sudah login --}}
     @auth
 
