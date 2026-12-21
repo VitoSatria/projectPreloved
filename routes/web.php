@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\VerificationController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\OrderController;
 
 // Halaman utama
 Route::get('/', function () {
@@ -121,4 +122,19 @@ Route::middleware(['auth', 'role:user'])->group(function () {
         [CheckoutController::class, 'success']
     )
         ->name('checkout.success');
+    // Route riwayat transaksi
+    Route::get('/my-purchases', [OrderController::class, 'purchases'])
+        ->name('orders.purchases');
+        
+    Route::get('/my-sales', [OrderController::class, 'sales'])
+        ->name('orders.sales');
+        
+    Route::get('/orders/{order}', [OrderController::class, 'show'])
+        ->name('orders.show');
+        
+    Route::patch('/orders/{order}/ship', [OrderController::class, 'ship'])
+        ->name('orders.ship');
+        
+    Route::patch('/orders/{order}/complete', [OrderController::class, 'complete'])
+        ->name('orders.complete');
 });
