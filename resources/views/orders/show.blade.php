@@ -1,176 +1,434 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
-    <meta charset="UTF-8">
-    <title>Order Detail - Lawasan</title>
-</head>
+@section('title', 'Order Detail - Lawasan')
 
-<body>
+@section('content')
 
-    <h1>Order Detail</h1>
+<section class="section-padding">
 
-    {{-- Navigasi berdasarkan peran pengguna --}}
-    @if (auth()->id() == $order->buyer_id)
+    <div class="container">
 
-        <a href="{{ route('orders.purchases') }}">
-            Back to My Purchases
-        </a>
+        {{-- Back Navigation --}}
+        <div class="mb-4">
 
-    @else
+            @if (auth()->id() == $order->buyer_id)
 
-        <a href="{{ route('orders.sales') }}">
-            Back to My Sales
-        </a>
+                <a href="{{ route('orders.purchases') }}">
+                    &larr; Back to My Purchases
+                </a>
 
-    @endif
+            @else
 
-    <hr>
+                <a href="{{ route('orders.sales') }}">
+                    &larr; Back to My Sales
+                </a>
 
-    {{-- Notifikasi keberhasilan --}}
-    @if (session('success'))
+            @endif
 
-        <p style="color: green;">
-            {{ session('success') }}
-        </p>
+        </div>
 
-    @endif
 
-    {{-- Informasi transaksi --}}
-    <h2>Order Information</h2>
+        {{-- Page Heading --}}
+        <div class="d-flex flex-wrap justify-content-between
+            align-items-center gap-3 mb-5">
 
-    <p>Order Number: {{ $order->order_number }}</p>
-    <p>Buyer: {{ $order->buyer->username }}</p>
-    <p>Seller: {{ $order->seller->username }}</p>
-    <p>Status: {{ $order->status }}</p>
+            <div>
 
-    <hr>
+                <h1 class="catalog-title mb-2">
+                    Order Detail
+                </h1>
 
-    {{-- Informasi pengiriman --}}
-    <h2>Shipping Information</h2>
+                <p class="text-law-muted mb-0">
+                    {{ $order->order_number }}
+                </p>
 
-    <p>Recipient: {{ $order->recipient_name }}</p>
-    <p>Phone: {{ $order->recipient_phone }}</p>
-    <p>Address: {{ $order->shipping_address }}</p>
+            </div>
 
-    <hr>
+            <span class="status-badge status-{{ $order->status }}">
+                {{ ucfirst($order->status) }}
+            </span>
 
-    {{-- Daftar barang dalam transaksi --}}
-    <h2>Order Items</h2>
+        </div>
 
-    <table border="1" cellpadding="10">
 
-        <thead>
-            <tr>
-                <th>Product Name</th>
-                <th>Price</th>
-            </tr>
-        </thead>
+        {{-- Notifications --}}
+        @if (session('success'))
 
-        <tbody>
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
 
-            @foreach ($order->orderItems as $item)
+        @endif
 
-                <tr>
+        @if ($errors->any())
 
-                    <td>{{ $item->product_name }}</td>
+            <div class="alert alert-danger">
 
-                    <td>
-                        Rp {{ number_format($item->price, 0, ',', '.') }}
-                    </td>
+                <ul class="mb-0">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
 
-                </tr>
+            </div>
 
-            @endforeach
+        @endif
 
-        </tbody>
 
-    </table>
+        <div class="row g-4">
 
-    <hr>
+            {{-- LEFT COLUMN --}}
+            <div class="col-lg-8">
 
-    {{-- Ringkasan pembayaran --}}
-    <h2>Payment Summary</h2>
+                {{-- Transaction Timeline --}}
+                <div class="order-detail-panel mb-4">
 
-    <p>
-        Subtotal:
-        Rp {{ number_format($order->subtotal, 0, ',', '.') }}
-    </p>
+                    <h2>Transaction Timeline</h2>
 
-    <p>
-        Shipping Fee:
-        Rp {{ number_format($order->shipping_fee, 0, ',', '.') }}
-    </p>
+                    @php
+                        $steps = [
+                            [
+                                'label' => 'Payment Received',
+                                'date' => $order->paid_at,
+                            ],
+                            [
+                                'label' => 'Order Shipped',
+                                'date' => $order->shipped_at,
+                            ],
+                            [
+                                'label' => 'Order Completed',
+                                'date' => $order->completed_at,
+                            ],
+                        ];
+                    @endphp
 
-    <h3>
-        Total:
-        Rp {{ number_format($order->total, 0, ',', '.') }}
-    </h3>
+                    <div class="transaction-timeline">
 
-    <hr>
+                        @foreach ($steps as $step)
 
-    {{-- Informasi waktu transaksi --}}
-    <h2>Transaction Timeline</h2>
+                            <div class="timeline-step {{ $step['date'] ? 'is-done' : '' }}">
 
-    <p>
-        Paid At:
-        {{ $order->paid_at?->format('d-m-Y H:i') ?? '-' }}
-    </p>
+                                <div class="timeline-indicator">
 
-    <p>
-        Shipped At:
-        {{ $order->shipped_at?->format('d-m-Y H:i') ?? '-' }}
-    </p>
+                                    @if ($step['date'])
+                                        &#10003;
+                                    @else
+                                        {{ $loop->iteration }}
+                                    @endif
 
-    <p>
-        Completed At:
-        {{ $order->completed_at?->format('d-m-Y H:i') ?? '-' }}
-    </p>
+                                </div>
 
-    <hr>
+                                <div class="timeline-content">
 
-    {{-- Konfirmasi pengiriman oleh seller --}}
-    @if (auth()->id() == $order->seller_id && $order->status === 'paid')
+                                    <h3>{{ $step['label'] }}</h3>
 
-        <form action="{{ route('orders.ship', $order) }}"
-            method="POST"
-            onsubmit="return confirm('Confirm order shipment?')">
+                                    <p class="mb-0">
 
-            @csrf
-            @method('PATCH')
+                                        {{ $step['date']?->format('d M Y, H:i') ?? 'Waiting' }}
 
-            <button type="submit">Mark as Shipped</button>
+                                    </p>
 
-        </form>
+                                </div>
 
-    @endif
+                            </div>
 
-    {{-- Konfirmasi penerimaan barang oleh buyer --}}
-    @if (auth()->id() == $order->buyer_id && $order->status === 'shipped')
+                        @endforeach
 
-        <form action="{{ route('orders.complete', $order) }}"
-            method="POST"
-            onsubmit="return confirm('Confirm that you have received the order?')">
+                    </div>
 
-            @csrf
-            @method('PATCH')
+                </div>
 
-            <button type="submit">Confirm Received</button>
 
-        </form>
+                {{-- Order Information --}}
+                <div class="order-detail-panel mb-4">
 
-    @endif
+                    <h2>Order Information</h2>
 
-    {{-- Informasi transaksi selesai --}}
-    @if ($order->status === 'completed')
+                    <div class="receipt-row">
 
-        <p style="color: green;">
-            This transaction has been completed.
-        </p>
+                        <span>Order Number</span>
 
-    @endif
+                        <span class="fw-semibold">
+                            {{ $order->order_number }}
+                        </span>
 
-</body>
+                    </div>
 
-</html>
+                    <div class="receipt-row">
 
+                        <span>Buyer</span>
+
+                        <span>{{ $order->buyer->username }}</span>
+
+                    </div>
+
+                    <div class="receipt-row">
+
+                        <span>Seller</span>
+
+                        <span>{{ $order->seller->username }}</span>
+
+                    </div>
+
+                    <div class="receipt-row">
+
+                        <span>Payment Date</span>
+
+                        <span>
+                            {{ $order->paid_at?->format('d M Y, H:i') ?? '-' }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                {{-- Shipping Information --}}
+                <div class="order-detail-panel mb-4">
+
+                    <h2>Shipping Information</h2>
+
+                    <div class="receipt-row">
+
+                        <span>Recipient</span>
+
+                        <span class="fw-semibold">
+                            {{ $order->recipient_name }}
+                        </span>
+
+                    </div>
+
+                    <div class="receipt-row">
+
+                        <span>Phone Number</span>
+
+                        <span>{{ $order->recipient_phone }}</span>
+
+                    </div>
+
+                    <p class="mt-3 mb-2 text-law-muted">
+                        Shipping Address
+                    </p>
+
+                    <div class="receipt-address">
+
+                        {{ $order->shipping_address }}
+
+                    </div>
+
+                </div>
+
+
+                {{-- Order Items --}}
+                <div class="order-detail-panel">
+
+                    <h2>Order Items</h2>
+
+                    <div class="table-responsive">
+
+                        <table class="table mb-0">
+
+                            <thead>
+
+                                <tr>
+                                    <th>Product Name</th>
+                                    <th class="text-end">Price</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                @foreach ($order->orderItems as $item)
+
+                                    <tr>
+
+                                        <td class="py-3">
+
+                                            {{ $item->product_name }}
+
+                                        </td>
+
+                                        <td class="text-end py-3 text-nowrap">
+
+                                            Rp {{ number_format($item->price, 0, ',', '.') }}
+
+                                        </td>
+
+                                    </tr>
+
+                                @endforeach
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            {{-- RIGHT COLUMN --}}
+            <div class="col-lg-4">
+
+                <div class="cart-summary">
+
+                    <h2 class="mb-4">
+                        Payment Summary
+                    </h2>
+
+                    <div class="summary-row">
+
+                        <span>Subtotal</span>
+
+                        <span>
+
+                            Rp {{ number_format($order->subtotal, 0, ',', '.') }}
+
+                        </span>
+
+                    </div>
+
+                    <div class="summary-row">
+
+                        <span>Shipping Fee</span>
+
+                        <span>
+
+                            Rp {{ number_format($order->shipping_fee, 0, ',', '.') }}
+
+                        </span>
+
+                    </div>
+
+                    <hr>
+
+                    <p class="text-law-muted mb-1">
+                        Total Payment
+                    </p>
+
+                    <h3 class="checkout-total mb-4">
+
+                        Rp {{ number_format($order->total, 0, ',', '.') }}
+
+                    </h3>
+
+                    <hr>
+
+
+                    {{-- Seller: Paid --}}
+                    @if (auth()->id() == $order->seller_id && $order->status === 'paid')
+
+                        <p class="text-law-muted">
+
+                            Payment has been received.
+                            Please prepare and ship the order.
+
+                        </p>
+
+                        <form action="{{ route('orders.ship', $order) }}"
+                            method="POST"
+                            onsubmit="return confirm('Confirm order shipment?')">
+
+                            @csrf
+                            @method('PATCH')
+
+                            <button type="submit"
+                                class="btn btn-law-primary w-100">
+
+                                Mark as Shipped
+
+                            </button>
+
+                        </form>
+
+
+                    {{-- Buyer: Paid --}}
+                    @elseif (auth()->id() == $order->buyer_id && $order->status === 'paid')
+
+                        <div class="order-status-message">
+
+                            <h4>Awaiting Shipment</h4>
+
+                            <p class="mb-0">
+
+                                The seller is preparing your order.
+
+                            </p>
+
+                        </div>
+
+
+                    {{-- Buyer: Shipped --}}
+                    @elseif (auth()->id() == $order->buyer_id && $order->status === 'shipped')
+
+                        <p class="text-law-muted">
+
+                            Confirm receipt once your order
+                            has arrived.
+
+                        </p>
+
+                        <form action="{{ route('orders.complete', $order) }}"
+                            method="POST"
+                            onsubmit="return confirm('Confirm that you have received the order?')">
+
+                            @csrf
+                            @method('PATCH')
+
+                            <button type="submit"
+                                class="btn btn-law-primary w-100">
+
+                                Confirm Received
+
+                            </button>
+
+                        </form>
+
+
+                    {{-- Seller: Shipped --}}
+                    @elseif (auth()->id() == $order->seller_id && $order->status === 'shipped')
+
+                        <div class="order-status-message">
+
+                            <h4>Order Shipped</h4>
+
+                            <p class="mb-0">
+
+                                Waiting for the buyer to confirm receipt.
+
+                            </p>
+
+                        </div>
+
+
+                    {{-- Completed --}}
+                    @elseif ($order->status === 'completed')
+
+                        <div class="order-status-message order-completed">
+
+                            <h4>&#10003; Order Completed</h4>
+
+                            <p class="mb-0">
+
+                                This transaction has been completed successfully.
+
+                            </p>
+
+                        </div>
+
+                    @endif
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+@endsection

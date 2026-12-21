@@ -1,47 +1,155 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Lawasan</title>
-</head>
+@section('title', 'Login - Lawasan')
 
-<body>
+@section('content')
 
-    <h1>Login</h1>
+<section class="auth-section">
 
-    {{-- Menampilkan pesan kesalahan --}}
-    @if ($errors->any())
-    <ul>
-        @foreach ($errors->all() as $error)
-        <li>{{ $error }}</li>
-        @endforeach
-    </ul>
-    @endif
+    <div class="row g-0">
 
-    <form action="{{ route('login.store') }}" method="POST">
-        @csrf
+        {{-- Editorial Image --}}
+        <div class="col-lg-6 d-none d-lg-block">
 
-        <div>
-            <label>Email</label>
-            <input type="email" name="email"
-                value="{{ old('email') }}" required>
+            <div class="auth-visual">
+
+                <img src="{{ asset('images/auth-lawasan.jpg') }}"
+                    alt="Lawasan preloved collection"
+                    class="auth-image">
+
+                <div class="auth-visual-overlay"></div>
+
+                <div class="auth-visual-content">
+
+                    <h2>Every piece has a story.</h2>
+
+                    <p>Find yours at Lawasan.</p>
+
+                </div>
+
+            </div>
+
         </div>
 
-        <div>
-            <label>Password</label>
-            <input type="password" name="password" required>
+
+        {{-- Login Form --}}
+        <div class="col-lg-6">
+
+            <div class="auth-panel">
+
+                <div class="auth-form-wrapper">
+
+                    <div class="mb-4">
+
+                        <h1 class="auth-title">
+                            Welcome back.
+                        </h1>
+
+                        <p class="text-law-muted">
+                            Sign in to your Lawasan account.
+                        </p>
+
+                    </div>
+
+
+                    {{-- Validation Errors --}}
+                    @if ($errors->any())
+
+                        <div class="alert alert-danger">
+
+                            <ul class="mb-0">
+
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+
+                            </ul>
+
+                        </div>
+
+                    @endif
+
+                    @if (session('success'))
+
+                        <div class="alert alert-success">
+                            {{ session('success') }}
+                        </div>
+
+                    @endif
+
+
+                    <form action="{{ route('login.store') }}"
+                        method="POST">
+
+                        @csrf
+
+                        {{-- Email --}}
+                        <div class="mb-4">
+
+                            <label for="email" class="form-label">
+                                Email Address
+                            </label>
+
+                            <input type="email"
+                                id="email"
+                                name="email"
+                                class="form-control"
+                                placeholder="Enter your email"
+                                value="{{ old('email') }}"
+                                autocomplete="email"
+                                required>
+
+                        </div>
+
+                        {{-- Password --}}
+                        <div class="mb-4">
+
+                            <label for="password" class="form-label">
+                                Password
+                            </label>
+
+                            <input type="password"
+                                id="password"
+                                name="password"
+                                class="form-control"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required>
+
+                        </div>
+
+                        {{-- Submit --}}
+                        <button type="submit"
+                            class="btn btn-law-primary w-100">
+
+                            Sign In
+
+                        </button>
+
+                    </form>
+
+
+                    <p class="text-center text-law-muted mt-4 mb-0">
+
+                        Don't have an account?
+
+                        <a href="{{ route('register') }}"
+                            class="fw-semibold text-decoration-underline">
+
+                            Register
+
+                        </a>
+
+                    </p>
+
+                </div>
+
+            </div>
+
         </div>
 
-        <button type="submit">Login</button>
-    </form>
+    </div>
 
-    <p>
-        Don't have an account?
-        <a href="{{ route('register') }}">Register</a>
-    </p>
+</section>
 
-</body>
-
-</html>
+@endsection

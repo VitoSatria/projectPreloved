@@ -9,17 +9,16 @@ use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\HomeController;
 
 // Halaman utama
-Route::get('/', function () {
-    return view('home');
-})->name('home');
+Route::get('/', [HomeController::class, 'index'])
+    ->name('home');
 
 // Route katalog publik
 Route::get('/catalog', [CatalogController::class, 'index'])
     ->name('catalog.index');
 
-// Route katalog publik
 Route::get('/catalog', [CatalogController::class, 'index'])
     ->name('catalog.index');
 

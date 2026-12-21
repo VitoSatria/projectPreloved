@@ -1,89 +1,287 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
-    <meta charset="UTF-8">
-    <title>My Sales - Lawasan</title>
-</head>
+@section('title', 'My Sales - Lawasan')
 
-<body>
+@section('content')
 
-    <h1>My Sales</h1>
+<section class="section-padding">
 
-    <a href="{{ route('home') }}">Back to Home</a>
+    <div class="container">
 
-    <hr>
+        <div class="order-history-wrapper">
 
-    {{-- Notifikasi keberhasilan --}}
-    @if (session('success'))
-        <p style="color: green;">
-            {{ session('success') }}
-        </p>
-    @endif
+            {{-- Page Heading --}}
+            <div class="mb-5">
 
-    {{-- Tabel riwayat penjualan --}}
-    <table border="1" cellpadding="10">
+                <h1 class="catalog-title">
+                    My Sales
+                </h1>
 
-        <thead>
-            <tr>
-                <th>Order Number</th>
-                <th>Buyer</th>
-                <th>Products</th>
-                <th>Total</th>
-                <th>Status</th>
-                <th>Purchase Date</th>
-                <th>Action</th>
-            </tr>
-        </thead>
+                <p class="text-law-muted">
+                    Manage your sales and monitor order shipments.
+                </p>
 
-        <tbody>
+            </div>
 
+
+            {{-- Transaction Navigation --}}
+            <div class="order-navigation mb-4">
+
+                <a href="{{ route('orders.purchases') }}"
+                    class="order-nav-link">
+
+                    My Purchases
+
+                </a>
+
+                <a href="{{ route('orders.sales') }}"
+                    class="order-nav-link active">
+
+                    My Sales
+
+                </a>
+
+            </div>
+
+
+            {{-- Notifications --}}
+            @if (session('success'))
+
+                <div class="alert alert-success">
+                    {{ session('success') }}
+                </div>
+
+            @endif
+
+            @if (session('error'))
+
+                <div class="alert alert-danger">
+                    {{ session('error') }}
+                </div>
+
+            @endif
+
+
+            {{-- Order Count --}}
+            <p class="text-law-muted mb-3">
+                {{ $orders->total() }} sales
+            </p>
+
+
+            {{-- Sales History --}}
             @forelse ($orders as $order)
 
-                <tr>
+                <div class="order-card mb-4">
 
-                    <td>{{ $order->order_number }}</td>
+                    {{-- Order Header --}}
+                    <div class="order-card-header">
 
-                    <td>{{ $order->buyer->username }}</td>
+                        <div>
 
-                    <td>
-                        @foreach ($order->orderItems as $item)
-                            <p>{{ $item->product_name }}</p>
-                        @endforeach
-                    </td>
+                            <p class="text-law-muted small mb-1">
+                                Order Number
+                            </p>
 
-                    <td>
-                        Rp {{ number_format($order->total, 0, ',', '.') }}
-                    </td>
+                            <h5 class="order-card-number mb-1">
 
-                    <td>{{ $order->status }}</td>
+                                {{ $order->order_number }}
 
-                    <td>
-                        {{ $order->paid_at?->format('d-m-Y H:i') ?? '-' }}
-                    </td>
+                            </h5>
 
-                    <td>
-                        <a href="{{ route('orders.show', $order) }}">
-                            View Detail
+                            <p class="text-law-muted small mb-0">
+
+                                {{ $order->paid_at?->format('d M Y, H:i') ?? '-' }}
+
+                            </p>
+
+                        </div>
+
+                        <span class="status-badge status-{{ $order->status }}">
+
+                            {{ ucfirst($order->status) }}
+
+                        </span>
+
+                    </div>
+
+
+                    {{-- Order Content --}}
+                    <div class="order-card-body">
+
+                        <div class="row g-4 align-items-center">
+
+                            {{-- Product Information --}}
+                            <div class="col-md-8">
+
+                                <p class="text-law-muted small mb-3">
+
+                                    Buyer: {{ $order->buyer->username }}
+
+                                </p>
+
+                                @foreach ($order->orderItems as $item)
+
+                                    <div class="order-product">
+
+                                        <div class="order-product-icon">
+
+                                            <svg xmlns="http://www.w3.org/2000/svg"
+                                                width="26"
+                                                height="26"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="1.4">
+
+                                                <path d="M6 7h12l2 14H4L6 7Z"/>
+                                                <path d="M9 9V6a3 3 0 0 1 6 0v3"/>
+
+                                            </svg>
+
+                                        </div>
+
+                                        <div>
+
+                                            <h5 class="order-product-name mb-1">
+
+                                                {{ $item->product_name }}
+
+                                            </h5>
+
+                                            <p class="text-law-muted small mb-0">
+
+                                                Rp {{ number_format($item->price, 0, ',', '.') }}
+
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+
+                                @endforeach
+
+                            </div>
+
+
+                            {{-- Total Payment --}}
+                            <div class="col-md-4">
+
+                                <div class="order-card-total">
+
+                                    <p class="text-law-muted small mb-1">
+                                        Order Total
+                                    </p>
+
+                                    <h4 class="mb-0">
+
+                                        Rp {{ number_format($order->total, 0, ',', '.') }}
+
+                                    </h4>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    {{-- Order Footer --}}
+                    <div class="order-card-footer">
+
+                        {{-- Status Information --}}
+                        <div class="text-law-muted small">
+
+                            @if ($order->status === 'paid')
+
+                                Payment received. Please prepare the shipment.
+
+                            @elseif ($order->status === 'shipped')
+
+                                Waiting for buyer to confirm receipt.
+
+                            @elseif ($order->status === 'completed')
+
+                                This transaction has been completed.
+
+                            @endif
+
+                        </div>
+
+
+                        {{-- View Details --}}
+                        <a href="{{ route('orders.show', $order) }}"
+                            class="btn {{ $order->status === 'paid' ? 'btn-law-primary' : 'btn-law-outline' }}">
+
+                            @if ($order->status === 'paid')
+
+                                Manage Order &rarr;
+
+                            @else
+
+                                View Order Details &rarr;
+
+                            @endif
+
                         </a>
-                    </td>
 
-                </tr>
+                    </div>
+
+                </div>
 
             @empty
 
-                <tr>
-                    <td colspan="7">You have no sales yet.</td>
-                </tr>
+                {{-- Empty State --}}
+                <div class="order-empty text-center">
+
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                        width="56"
+                        height="56"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.2">
+
+                        <rect x="3" y="7"
+                            width="18" height="14" rx="2"/>
+
+                        <path d="M8 7V5a4 4 0 0 1 8 0v2"/>
+
+                    </svg>
+
+                    <h2 class="mt-4">
+                        No sales yet.
+                    </h2>
+
+                    <p class="text-law-muted">
+                        Your sales history will appear here
+                        once someone purchases your item.
+                    </p>
+
+                    <a href="{{ route('my-listings.index') }}"
+                        class="btn btn-law-primary">
+
+                        Manage My Listings
+
+                    </a>
+
+                </div>
 
             @endforelse
 
-        </tbody>
 
-    </table>
+            {{-- Pagination --}}
+            <div class="catalog-pagination mt-4">
 
-    {{ $orders->links() }}
+                {{ $orders->links('pagination::bootstrap-5') }}
 
-</body>
+            </div>
 
-</html>
+        </div>
+
+    </div>
+
+</section>
+
+@endsection

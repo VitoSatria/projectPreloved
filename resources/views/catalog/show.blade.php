@@ -1,91 +1,290 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
-    <meta charset="UTF-8">
-    <title>{{ $listing->name }} - Lawasan</title>
-</head>
+@section('title', $listing->name . ' - Lawasan')
 
-<body>
+@section('content')
 
-    <a href="{{ route('catalog.index') }}">Back to Catalog</a>
+<section class="section-padding">
 
-    <hr>
+    <div class="container">
 
-    {{-- Foto produk --}}
-    @if ($listing->image)
-    <img src="{{ asset('storage/' . $listing->image) }}"
-        width="300" alt="{{ $listing->name }}">
-    @else
-    <p>No Photo</p>
-    @endif
+        {{-- Breadcrumb --}}
+        <nav class="mb-4" aria-label="breadcrumb">
 
-    {{-- Informasi produk --}}
-    <h1>{{ $listing->name }}</h1>
+            <ol class="breadcrumb">
 
-    <h2>Rp {{ number_format($listing->price, 0, ',', '.') }}</h2>
+                <li class="breadcrumb-item">
+                    <a href="{{ route('home') }}">Home</a>
+                </li>
 
-    <p>Brand: {{ $listing->brand ?? '-' }}</p>
-    <p>Category: {{ $listing->category->name }}</p>
-    <p>Condition: {{ $listing->condition }}</p>
-    <p>Status: Available</p>
+                <li class="breadcrumb-item">
+                    <a href="{{ route('catalog.index') }}">Catalog</a>
+                </li>
 
-    <h3>Description</h3>
-    <p>{{ $listing->description }}</p>
+                <li class="breadcrumb-item active" aria-current="page">
+                    {{ $listing->name }}
+                </li>
 
-    <hr>
+            </ol>
 
-    {{-- Informasi penjual --}}
-    <h3>Seller Information</h3>
+        </nav>
 
-    <p>Name: {{ $listing->seller->name }}</p>
-    <p>Username: {{ $listing->seller->username }}</p>
 
-    <hr>
+        {{-- Notifications --}}
+        @if (session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
 
-    {{-- Tombol pembelian --}}
-    @auth
+        @if (session('error'))
+            <div class="alert alert-danger">
+                {{ session('error') }}
+            </div>
+        @endif
 
-    @if (auth()->user()->role === 'user')
+        @if ($errors->any())
 
-    @if (auth()->id() != $listing->seller_id)
+            <div class="alert alert-danger">
 
-    <form action="{{ route('cart.store', $listing) }}"
-        method="POST">
+                <ul class="mb-0">
 
-        @csrf
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
 
-        <button type="submit">Add to Cart</button>
+                </ul>
 
-    </form>
+            </div>
 
-    {{-- Pembelian langsung --}}
-    <form action="{{ route('checkout.index') }}" method="GET">
+        @endif
 
-        <input type="hidden" name="source" value="buy_now">
 
-        <input type="hidden" name="listing_id"
-            value="{{ $listing->id }}">
+        <div class="row g-4 g-lg-5">
 
-        <button type="submit">Buy Now</button>
+            {{-- Product Photo --}}
+            <div class="col-lg-6">
 
-    </form>
+                @if ($listing->image)
 
-    @else
+                    <img src="{{ asset('storage/' . $listing->image) }}"
+                        alt="{{ $listing->name }}"
+                        class="detail-product-image">
 
-    <p>This is your own listing.</p>
+                @else
 
-    @endif
+                    <div class="detail-product-image product-placeholder">
+                        No Photo
+                    </div>
 
-    @endif
+                @endif
 
-    @else
+            </div>
 
-    <p>Please login to add this product to your cart.</p>
 
-    <a href="{{ route('login') }}">Login</a>
+            {{-- Product Information --}}
+            <div class="col-lg-6">
 
-    @endauth
-</body>
+                <div class="detail-product-info">
 
-</html>
+                    <p class="detail-category">
+                        {{ $listing->category->name }}
+                    </p>
+
+                    <h1 class="detail-title">
+                        {{ $listing->name }}
+                    </h1>
+
+                    <p class="detail-price">
+                        Rp {{ number_format($listing->price, 0, ',', '.') }}
+                    </p>
+
+                    <hr class="my-4">
+
+
+                    {{-- Product Specifications --}}
+                    <div class="detail-specifications">
+
+                        <div class="specification-row">
+
+                            <span class="text-law-muted">Brand</span>
+
+                            <span>{{ $listing->brand ?? '-' }}</span>
+
+                        </div>
+
+                        <div class="specification-row">
+
+                            <span class="text-law-muted">Category</span>
+
+                            <span>{{ $listing->category->name }}</span>
+
+                        </div>
+
+                        <div class="specification-row">
+
+                            <span class="text-law-muted">Condition</span>
+
+                            <span>
+                                {{ ucfirst(str_replace('_', ' ', $listing->condition)) }}
+                            </span>
+
+                        </div>
+
+                        <div class="specification-row">
+
+                            <span class="text-law-muted">Availability</span>
+
+                            <span class="status-badge status-active">
+                                Available
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4">
+
+
+                    {{-- Description --}}
+                    <h3>Description</h3>
+
+                    <p class="detail-description">
+                        {{ $listing->description }}
+                    </p>
+
+
+                    {{-- Seller Information --}}
+                    <div class="seller-card my-4">
+
+                        <div class="seller-avatar">
+                            {{ strtoupper(substr($listing->seller->username, 0, 1)) }}
+                        </div>
+
+                        <div>
+
+                            <p class="text-law-muted small mb-1">
+                                Sold by
+                            </p>
+
+                            <h5 class="mb-1">
+                                {{ $listing->seller->name }}
+                            </h5>
+
+                            <p class="text-law-muted small mb-0">
+                                {{ '@' . $listing->seller->username }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    {{-- Purchase Actions --}}
+                    @auth
+
+                        @if (auth()->user()->role === 'user')
+
+                            @if (auth()->id() != $listing->seller_id)
+
+                                <div class="d-grid gap-3">
+
+                                    {{-- Buy Now --}}
+                                    <form action="{{ route('checkout.index') }}"
+                                        method="GET">
+
+                                        <input type="hidden"
+                                            name="source"
+                                            value="buy_now">
+
+                                        <input type="hidden"
+                                            name="listing_id"
+                                            value="{{ $listing->id }}">
+
+                                        <button type="submit"
+                                            class="btn btn-law-primary w-100">
+
+                                            Buy Now
+
+                                        </button>
+
+                                    </form>
+
+
+                                    {{-- Add to Cart --}}
+                                    <form action="{{ route('cart.store', $listing) }}"
+                                        method="POST">
+
+                                        @csrf
+
+                                        <button type="submit"
+                                            class="btn btn-law-outline w-100">
+
+                                            Add to Cart
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            @else
+
+                                <div class="alert alert-secondary">
+
+                                    This is your own listing.
+
+                                    <a href="{{ route('my-listings.index') }}"
+                                        class="alert-link">
+
+                                        Manage Listings
+
+                                    </a>
+
+                                </div>
+
+                            @endif
+
+                        @endif
+
+                    @else
+
+                        <div class="guest-purchase-box">
+
+                            <p class="mb-3">
+                                Please login to purchase this item.
+                            </p>
+
+                            <div class="d-flex gap-2">
+
+                                <a href="{{ route('login') }}"
+                                    class="btn btn-law-primary flex-grow-1">
+
+                                    Login
+
+                                </a>
+
+                                <a href="{{ route('register') }}"
+                                    class="btn btn-law-outline flex-grow-1">
+
+                                    Register
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    @endauth
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+@endsection

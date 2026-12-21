@@ -42,7 +42,7 @@ class ListingController extends Controller
             'price' => 'required|integer|min:1|max:9999999999',
             'description' => 'required|string',
             'condition' => 'required|in:like_new,excellent,good,fair,poor',
-            'image' => 'required_if:action,submit|nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'image' => 'required_if:action,submit|nullable|image|mimes:jpg,jpeg,png|max:5120',
             'action' => 'required|in:draft,submit'
         ]);
 
@@ -111,7 +111,7 @@ class ListingController extends Controller
             'price' => 'required|integer|min:1|max:9999999999',
             'description' => 'required|string',
             'condition' => 'required|in:like_new,excellent,good,fair,poor',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
         ]);
 
         // Mempertahankan foto lama jika tidak diganti
