@@ -70,6 +70,8 @@
 
     <hr>
 
+    <a href="{{ route('orders.purchases') }}">My Purchases</a>
+
     <a href="{{ route('catalog.index') }}">Continue Shopping</a>
 
     <a href="{{ route('home') }}">Back to Home</a>
