@@ -1,111 +1,323 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
-    <meta charset="UTF-8">
-    <title>My Listings - Lawasan</title>
-</head>
+@section('title', 'My Listings - Lawasan')
 
-<body>
+@section('content')
 
-    <h1>My Listings</h1>
+<section class="section-padding">
 
-    <a href="{{ route('home') }}">Back to Home</a>
-    <a href="{{ route('my-listings.create') }}">Sell an Item</a>
+    <div class="container">
 
-    @if (session('success'))
-    <p>{{ session('success') }}</p>
-    @endif
+        {{-- Page Heading --}}
+        <div class="d-flex flex-wrap justify-content-between
+            align-items-center gap-3 mb-4">
 
-    @if ($errors->any())
-    <ul>
-        @foreach ($errors->all() as $error)
-        <li>{{ $error }}</li>
-        @endforeach
-    </ul>
-    @endif
+            <div>
 
-    {{-- Menampilkan daftar listing --}}
-    <table border="1" cellpadding="10">
-        <thead>
-            <tr>
-                <th>Name</th>
-                <th>Category</th>
-                <th>Price</th>
-                <th>Condition</th>
-                <th>Status</th>
-                <th>Action</th>
-            </tr>
-        </thead>
+                <h1 class="catalog-title">
+                    My Listings
+                </h1>
 
-        <tbody>
-            @forelse ($listings as $listing)
-            <tr>
-                <td>{{ $listing->name }}</td>
-                <td>{{ $listing->category->name }}</td>
-                <td>
-                    Rp{{ number_format($listing->price, 0, ',', '.') }}
-                </td>
-                <td>{{ $listing->condition }}</td>
-                <td>
-                    {{ $listing->status }}
+                <p class="text-law-muted mb-0">
+                    Manage your preloved listings.
+                </p>
 
-                    @if ($listing->status === 'rejected' && $listing->rejection_reason)
-                    <p style="color: red;">
-                        Reason: {{ $listing->rejection_reason }}
-                    </p>
-                    @endif
-                </td>
-                <td>
-                    {{-- Tombol edit --}}
-                    @if (in_array($listing->status, ['draft', 'active', 'rejected']))
-                    <a href="{{ route('my-listings.edit', $listing) }}">
-                        Edit
-                    </a>
-                    @endif
+            </div>
 
-                    {{-- Tombol pengajuan verifikasi --}}
-                    @if (in_array($listing->status, ['draft', 'rejected']))
+            <a href="{{ route('my-listings.create') }}"
+                class="btn btn-law-primary">
 
-                    <form action="{{ route('my-listings.submit', $listing) }}"
-                        method="POST">
+                + Sell an Item
 
-                        @csrf
-                        @method('PATCH')
+            </a>
 
-                        <button type="submit">
-                            Submit
-                        </button>
+        </div>
 
-                    </form>
-                    @endif
 
-                    {{-- Tombol archive --}}
-                    @if (in_array($listing->status, ['draft', 'active', 'rejected']))
+        {{-- Notification --}}
+        @if (session('success'))
 
-                    <form action="{{ route('my-listings.archive', $listing) }}"
-                        method="POST"
-                        onsubmit="return confirm('Are you sure you want to archive this listing?')">
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
 
-                        @csrf
-                        @method('PATCH')
+        @endif
 
-                        <button type="submit">Archive</button>
+        @if (session('error'))
 
-                    </form>
-                    @endif
-                </td>
-            </tr>
-            @empty
-            <tr>
-                <td colspan="6">You have no listings yet.</td>
-            </tr>
-            @endforelse
-        </tbody>
-    </table>
+            <div class="alert alert-danger">
+                {{ session('error') }}
+            </div>
 
-    {{ $listings->links() }}
+        @endif
 
-</body>
+        @if ($errors->any())
 
-</html>
+            <div class="alert alert-danger">
+
+                <ul class="mb-0">
+
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+
+                </ul>
+
+            </div>
+
+        @endif
+
+
+        {{-- Listing Count --}}
+        <div class="mb-3">
+
+            <p class="text-law-muted mb-0">
+                {{ $listings->total() }} listings
+            </p>
+
+        </div>
+
+
+        {{-- Listing Table --}}
+        <div class="listing-table-wrapper">
+
+            <div class="table-responsive">
+
+                <table class="table listing-table mb-0">
+
+                    <thead>
+
+                        <tr>
+                            <th>Product</th>
+                            <th>Price</th>
+                            <th>Condition</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @forelse ($listings as $listing)
+
+                            <tr>
+
+                                {{-- Product Information --}}
+                                <td>
+
+                                    <div class="listing-product">
+
+                                        @if ($listing->image)
+
+                                            <img src="{{ asset('storage/' . $listing->image) }}"
+                                                alt="{{ $listing->name }}"
+                                                class="listing-thumbnail"
+                                                loading="lazy">
+
+                                        @else
+
+                                            <div class="listing-thumbnail
+                                                product-placeholder">
+
+                                                No Photo
+
+                                            </div>
+
+                                        @endif
+
+                                        <div>
+
+                                            <h5 class="listing-product-name">
+                                                {{ $listing->name }}
+                                            </h5>
+
+                                            <p class="product-meta mb-0">
+                                                {{ $listing->category->name }}
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+
+                                {{-- Price --}}
+                                <td class="text-nowrap">
+
+                                    <span class="fw-semibold text-law-primary">
+
+                                        Rp {{ number_format($listing->price, 0, ',', '.') }}
+
+                                    </span>
+
+                                </td>
+
+
+                                {{-- Condition --}}
+                                <td class="text-nowrap">
+
+                                    {{ ucfirst(str_replace('_', ' ', $listing->condition)) }}
+
+                                </td>
+
+
+                                {{-- Status --}}
+                                <td>
+
+                                    <span class="status-badge status-{{ $listing->status }}">
+
+                                        {{ ucfirst($listing->status) }}
+
+                                    </span>
+
+                                    @if ($listing->status === 'rejected' && $listing->rejection_reason)
+
+                                        <p class="rejection-reason mb-0">
+                                            Reason: {{ $listing->rejection_reason }}
+                                        </p>
+
+                                    @endif
+
+                                </td>
+
+
+                                {{-- Actions --}}
+                                <td>
+
+                                    <div class="d-flex flex-wrap gap-2">
+
+                                        {{-- Edit --}}
+                                        @if (in_array($listing->status, ['draft', 'active', 'rejected']))
+
+                                            <a href="{{ route('my-listings.edit', $listing) }}"
+                                                class="btn btn-law-outline btn-sm listing-action">
+
+                                                Edit
+
+                                            </a>
+
+                                        @endif
+
+
+                                        {{-- Submit for Verification --}}
+                                        @if (in_array($listing->status, ['draft', 'rejected']))
+
+                                            <form action="{{ route('my-listings.submit', $listing) }}"
+                                                method="POST">
+
+                                                @csrf
+                                                @method('PATCH')
+
+                                                <button type="submit"
+                                                    class="btn btn-law-primary btn-sm listing-action">
+
+                                                    Submit
+
+                                                </button>
+
+                                            </form>
+
+                                        @endif
+
+
+                                        {{-- Archive --}}
+                                        @if (in_array($listing->status, ['draft', 'active', 'rejected']))
+
+                                            <form action="{{ route('my-listings.archive', $listing) }}"
+                                                method="POST"
+                                                onsubmit="return confirm('Are you sure you want to archive this listing?')">
+
+                                                @csrf
+                                                @method('PATCH')
+
+                                                <button type="submit"
+                                                    class="btn btn-outline-danger btn-sm listing-action">
+
+                                                    Archive
+
+                                                </button>
+
+                                            </form>
+
+                                        @endif
+
+
+                                        {{-- Status Information --}}
+                                        @if ($listing->status === 'pending')
+
+                                            <span class="text-law-muted small">
+                                                Under Review
+                                            </span>
+
+                                        @elseif ($listing->status === 'sold')
+
+                                            <span class="text-law-muted small">
+                                                Sold
+                                            </span>
+
+                                        @elseif ($listing->status === 'archived')
+
+                                            <span class="text-law-muted small">
+                                                Archived
+                                            </span>
+
+                                        @endif
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        @empty
+
+                            <tr>
+
+                                <td colspan="5">
+
+                                    <div class="text-center py-5">
+
+                                        <h2>No listings yet.</h2>
+
+                                        <p class="text-law-muted">
+                                            Start selling your preloved items.
+                                        </p>
+
+                                        <a href="{{ route('my-listings.create') }}"
+                                            class="btn btn-law-primary">
+
+                                            Sell Your First Item
+
+                                        </a>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        @endforelse
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        {{-- Pagination --}}
+        <div class="catalog-pagination mt-4">
+
+            {{ $listings->links('pagination::bootstrap-5') }}
+
+        </div>
+
+    </div>
+
+</section>
+
+@endsection

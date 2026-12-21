@@ -1,74 +1,187 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lawasan</title>
-</head>
+@section('title', 'Lawasan - Every Piece Has a Story')
 
-<body>
+@section('content')
 
-    <h1>Welcome to Lawasan</h1>
+{{-- Hero Section --}}
+<section class="law-hero-full"
+    style="background-image: url('/images/hero-lawasan.jpg');">
 
-    <p>
-        <a href="{{ route('catalog.index') }}">
-            Browse Catalog
-        </a>
-    </p>
+    <div class="hero-overlay"></div>
 
-    {{-- Tampilan untuk pengguna yang sudah login --}}
-    @auth
+    <div class="container hero-full-content">
 
-    <h2>Hello, {{ auth()->user()->name }}</h2>
+        <p class="hero-eyebrow">
+            THE ART OF PRELOVED
+        </p>
 
-    <p>Username: {{ auth()->user()->username }}</p>
-    <p>Role: {{ auth()->user()->role }}</p>
+        <h1 class="hero-title">
+            Every piece<br>
+            has a story.
+        </h1>
 
-    @if (auth()->user()->role === 'user')
+        <p class="hero-description">
+            Discover timeless pieces, embrace individuality,
+            and give something meaningful a second life.
+        </p>
 
-    <p>
-        <a href="{{ route('my-listings.index') }}">
-            My Listings
-        </a>
-    </p>
+        <div class="d-flex flex-wrap gap-3">
 
-    <p>
-        <a href="{{ route('cart.index') }}">
-            Shopping Cart
-        </a>
-    </p>
+            <a href="{{ route('catalog.index') }}"
+                class="btn btn-law-primary">
+                Explore Collection
+            </a>
 
-    <p>
-        <a href="{{ route('orders.purchases') }}">
-            My Purchases
-        </a>
-    </p>
+            @guest
 
-    <p>
-        <a href="{{ route('orders.sales') }}">
-            My Sales
-        </a>
-    </p>
+                <a href="{{ route('register') }}"
+                    class="btn btn-hero-outline">
+                    Join Lawasan
+                </a>
 
-    @endif
+            @else
 
-    <form action="{{ route('logout') }}" method="POST">
-        @csrf
+                @if (auth()->user()->role === 'user')
 
-        <button type="submit">Logout</button>
-    </form>
+                    <a href="{{ route('my-listings.create') }}"
+                        class="btn btn-hero-outline">
+                        Sell an Item
+                    </a>
 
-    {{-- Tampilan untuk guest --}}
-    @else
+                @endif
 
-    <p>You are not logged in.</p>
+            @endguest
 
-    <a href="{{ route('login') }}">Login</a>
-    <a href="{{ route('register') }}">Register</a>
+        </div>
 
-    @endauth
+    </div>
 
-</body>
+</section>
 
-</html>
+
+{{-- Shop by Category --}}
+<section class="section-padding">
+
+    <div class="container">
+
+        <div class="text-center mb-5">
+
+            <h2 class="law-section-title">
+                Shop by Category
+            </h2>
+
+        </div>
+
+        <div class="row g-3 justify-content-center">
+
+            @foreach ($categories as $category)
+
+                <div class="col-6 col-md-4 col-lg-2">
+
+                    <a href="{{ route('catalog.index', ['category' => $category->id]) }}"
+                        class="category-card">
+
+                        {{ $category->name }}
+
+                    </a>
+
+                </div>
+
+            @endforeach
+
+        </div>
+
+    </div>
+
+</section>
+
+
+{{-- Latest Listings --}}
+<section class="section-padding border-top">
+
+    <div class="container">
+
+        <div class="d-flex justify-content-between
+            align-items-center mb-4">
+
+            <h2 class="law-section-title mb-0">
+                Latest Finds
+            </h2>
+
+            <a href="{{ route('catalog.index') }}"
+                class="text-decoration-underline">
+
+                View All &rarr;
+
+            </a>
+
+        </div>
+
+        <div class="row g-4">
+
+            @forelse ($listings as $listing)
+
+                <div class="col-6 col-md-4 col-lg-3">
+
+                    <a href="{{ route('catalog.show', $listing) }}"
+                        class="product-card d-block">
+
+                        @if ($listing->image)
+
+                            <img src="{{ asset('storage/' . $listing->image) }}"
+                                alt="{{ $listing->name }}"
+                                class="product-image"
+                                loading="lazy">
+
+                        @else
+
+                            <div class="product-image product-placeholder">
+                                No Photo
+                            </div>
+
+                        @endif
+
+                        <div class="pt-3">
+
+                            <p class="product-meta mb-1">
+                                {{ $listing->category->name }}
+                            </p>
+
+                            <h3 class="product-name mb-1">
+                                {{ $listing->name }}
+                            </h3>
+
+                            <p class="product-meta mb-1">
+                                {{ ucfirst(str_replace('_', ' ', $listing->condition)) }}
+                            </p>
+
+                            <p class="product-price">
+                                Rp {{ number_format($listing->price, 0, ',', '.') }}
+                            </p>
+
+                        </div>
+
+                    </a>
+
+                </div>
+
+            @empty
+
+                <div class="col-12 text-center py-5">
+
+                    <p class="text-law-muted">
+                        No products available at the moment.
+                    </p>
+
+                </div>
+
+            @endforelse
+
+        </div>
+
+    </div>
+
+</section>
+
+@endsection

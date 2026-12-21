@@ -1,130 +1,326 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
-    <meta charset="UTF-8">
-    <title>Catalog - Lawasan</title>
-</head>
+@section('title', 'Catalog - Lawasan')
 
-<body>
+@section('content')
 
-    <h1>Lawasan Marketplace</h1>
+<section class="section-padding law-catalog">
 
-    <a href="{{ route('home') }}">Back to Home</a>
-    @auth
-    @if (auth()->user()->role === 'user')
-    <a href="{{ route('cart.index') }}">Shopping Cart</a>
-    @endif
-    @endauth
-    <hr>
+    <div class="container">
 
-    <form action="{{ route('catalog.index') }}" method="GET">
+        {{-- Catalog Heading --}}
+        <div class="text-center mb-5">
 
-        <!-- Search -->
-        <input type="text"
-            name="search"
-            placeholder="Search products..."
-            value="{{ request('search') }}">
+            <h1 class="catalog-title">
+                The Collection
+            </h1>
 
-        <!-- Category Filter -->
-        <select name="category">
-            <option value="">All Categories</option>
+            <p class="text-law-muted">
+                Discover timeless preloved pieces.
+            </p>
 
-            @foreach ($categories as $category)
-            <option value="{{ $category->id }}"
-                @selected(request('category')==$category->id)>
-                {{ $category->name }}
-            </option>
-            @endforeach
-        </select>
+        </div>
 
-        <!-- Condition Filter -->
-        <select name="condition">
-            <option value="">All Conditions</option>
 
-            <option value="like_new" @selected(request('condition')==='like_new' )>
-                Like New
-            </option>
+        {{-- Search and Filter --}}
+        <form action="{{ route('catalog.index') }}"
+            method="GET"
+            class="catalog-filter mb-4">
 
-            <option value="excellent" @selected(request('condition')==='excellent' )>
-                Excellent
-            </option>
+            <div class="row g-3 align-items-end">
 
-            <option value="good" @selected(request('condition')==='good' )>
-                Good
-            </option>
+                {{-- Search --}}
+                <div class="col-12 col-lg-4">
 
-            <option value="fair" @selected(request('condition')==='fair' )>
-                Fair
-            </option>
+                    <label for="search" class="form-label">
+                        Search
+                    </label>
 
-            <option value="poor" @selected(request('condition')==='poor' )>
-                Poor
-            </option>
-        </select>
+                    <input type="text"
+                        id="search"
+                        name="search"
+                        class="form-control"
+                        placeholder="Search products..."
+                        value="{{ request('search') }}">
 
-        <!-- Sorting -->
-        <select name="sort">
-            <option value="latest" @selected(request('sort', 'latest' )==='latest' )>
-                Latest
-            </option>
+                </div>
 
-            <option value="oldest" @selected(request('sort')==='oldest' )>
-                Oldest
-            </option>
 
-            <option value="price_asc" @selected(request('sort')==='price_asc' )>
-                Lowest Price
-            </option>
+                {{-- Category --}}
+                <div class="col-6 col-lg-2">
 
-            <option value="price_desc" @selected(request('sort')==='price_desc' )>
-                Highest Price
-            </option>
-        </select>
+                    <label for="category" class="form-label">
+                        Category
+                    </label>
 
-        <button type="submit">Apply</button>
+                    <select name="category"
+                        id="category"
+                        class="form-select">
 
-        <a href="{{ route('catalog.index') }}">Reset</a>
+                        <option value="">All Categories</option>
 
-    </form>
-    <hr>
+                        @foreach ($categories as $category)
 
-    {{-- Menampilkan daftar barang aktif --}}
-    @forelse ($listings as $listing)
+                            <option value="{{ $category->id }}"
+                                @selected(request('category') == $category->id)>
 
-    <div>
+                                {{ $category->name }}
 
-        @if ($listing->image)
-        <img src="{{ asset('storage/' . $listing->image) }}"
-            width="150" alt="{{ $listing->name }}">
-        @else
-        <p>No Photo</p>
-        @endif
+                            </option>
 
-        <h2>{{ $listing->name }}</h2>
+                        @endforeach
 
-        <p>Rp {{ number_format($listing->price, 0, ',', '.') }}</p>
-        <p>Brand: {{ $listing->brand ?? '-' }}</p>
-        <p>Category: {{ $listing->category->name }}</p>
-        <p>Condition: {{ $listing->condition }}</p>
-        <p>Seller: {{ $listing->seller->username }}</p>
-        <a href="{{ route('catalog.show', $listing) }}">
-            View Detail
-        </a>
+                    </select>
+
+                </div>
+
+
+                {{-- Condition --}}
+                <div class="col-6 col-lg-2">
+
+                    <label for="condition" class="form-label">
+                        Condition
+                    </label>
+
+                    <select name="condition"
+                        id="condition"
+                        class="form-select">
+
+                        <option value="">All Conditions</option>
+
+                        @foreach (['like_new', 'excellent', 'good', 'fair', 'poor'] as $condition)
+
+                            <option value="{{ $condition }}"
+                                @selected(request('condition') === $condition)>
+
+                                {{ ucwords(str_replace('_', ' ', $condition)) }}
+
+                            </option>
+
+                        @endforeach
+
+                    </select>
+
+                </div>
+
+
+                {{-- Sorting --}}
+                <div class="col-12 col-lg-2">
+
+                    <label for="sort" class="form-label">
+                        Sort by
+                    </label>
+
+                    <select name="sort"
+                        id="sort"
+                        class="form-select">
+
+                        <option value="latest"
+                            @selected(request('sort', 'latest') === 'latest')>
+                            Latest
+                        </option>
+
+                        <option value="oldest"
+                            @selected(request('sort') === 'oldest')>
+                            Oldest
+                        </option>
+
+                        <option value="price_asc"
+                            @selected(request('sort') === 'price_asc')>
+                            Lowest Price
+                        </option>
+
+                        <option value="price_desc"
+                            @selected(request('sort') === 'price_desc')>
+                            Highest Price
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                {{-- Filter Buttons --}}
+                <div class="col-12 col-lg-2">
+
+                    <div class="d-flex align-items-center gap-3">
+
+                        <button type="submit"
+                            class="btn btn-law-primary flex-grow-1">
+
+                            Apply
+
+                        </button>
+
+                        <a href="{{ route('catalog.index') }}"
+                            class="catalog-reset">
+
+                            Reset
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </form>
+
+
+        {{-- Product Count --}}
+        <div class="catalog-result-bar">
+
+            <p class="text-law-muted mb-0">
+
+                {{ $listings->total() }}
+                {{ $listings->total() === 1 ? 'product' : 'products' }} found
+
+            </p>
+
+            @if ($listings->count() > 0)
+
+                <p class="text-law-muted small mb-0">
+
+                    Showing {{ $listings->firstItem() }}
+                    - {{ $listings->lastItem() }}
+
+                </p>
+
+            @endif
+
+        </div>
+
+
+        {{-- Product Grid --}}
+        <div class="row g-3 g-md-4">
+
+            @forelse ($listings as $listing)
+
+                <div class="col-6 col-lg-3">
+
+                    <article class="catalog-product-card h-100">
+
+                        {{-- Product Image --}}
+                        <a href="{{ route('catalog.show', $listing) }}"
+                            class="catalog-image-wrapper">
+
+                            @if ($listing->image)
+
+                                <img src="{{ asset('storage/' . $listing->image) }}"
+                                    alt="{{ $listing->name }}"
+                                    class="catalog-product-image img-fluid"
+                                    loading="lazy">
+
+                            @else
+
+                                <div class="catalog-product-image product-placeholder">
+
+                                    No Photo
+
+                                </div>
+
+                            @endif
+
+                            {{-- Condition Badge --}}
+                            <span class="catalog-condition condition-{{ $listing->condition }}">
+
+                                {{ ucwords(str_replace('_', ' ', $listing->condition)) }}
+
+                            </span>
+
+                        </a>
+
+
+                        {{-- Product Information --}}
+                        <div class="catalog-product-body">
+
+                            <p class="catalog-product-category">
+
+                                {{ $listing->category->name }}
+
+                            </p>
+
+                            <a href="{{ route('catalog.show', $listing) }}">
+
+                                <h2 class="catalog-product-name">
+
+                                    {{ $listing->name }}
+
+                                </h2>
+
+                            </a>
+
+                            <p class="catalog-product-brand">
+
+                                {{ $listing->brand ?? '-' }}
+
+                            </p>
+
+                            <p class="catalog-product-price">
+
+                                Rp {{ number_format($listing->price, 0, ',', '.') }}
+
+                            </p>
+
+                            <p class="catalog-product-seller">
+
+                                Seller: {{ $listing->seller->username }}
+
+                            </p>
+
+
+                            {{-- Detail Button --}}
+                            <a href="{{ route('catalog.show', $listing) }}"
+                                class="btn btn-law-outline w-100 catalog-detail-button">
+
+                                View Detail &rarr;
+
+                            </a>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            @empty
+
+                <div class="col-12">
+
+                    <div class="catalog-empty text-center">
+
+                        <h2>No products found.</h2>
+
+                        <p class="text-law-muted">
+                            Try adjusting your search or filters.
+                        </p>
+
+                        <a href="{{ route('catalog.index') }}"
+                            class="btn btn-law-primary">
+
+                            Browse All Products
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            @endforelse
+
+        </div>
+
+
+        {{-- Pagination --}}
+        <div class="catalog-pagination mt-5">
+
+            {{ $listings->withQueryString()->links('pagination::bootstrap-5') }}
+
+        </div>
 
     </div>
 
-    <hr>
+</section>
 
-    @empty
-
-    <p>No products available.</p>
-
-    @endforelse
-
-    {{-- Navigasi halaman --}}
-    {{ $listings->links() }}
-
-</body>
-
-</html>
+@endsection
